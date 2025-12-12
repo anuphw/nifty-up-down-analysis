@@ -84,8 +84,11 @@ python --version
 
 ### Method 1: Using UV (Recommended)
 ```bash
+# Install UV if not already installed
+curl -LsSf https://astral.sh/uv/install.sh | sh
+
 # Clone repository
-git clone https://github.com/your-username/nifty-up-down-analysis.git
+git clone https://github.com/anuphw/nifty-up-down-analysis.git
 cd nifty-up-down-analysis
 
 # Install dependencies with UV
@@ -98,7 +101,7 @@ uv run python flask_app.py
 ### Method 2: Using Traditional pip
 ```bash
 # Clone repository
-git clone https://github.com/your-username/nifty-up-down-analysis.git
+git clone https://github.com/anuphw/nifty-up-down-analysis.git
 cd nifty-up-down-analysis
 
 # Create virtual environment
@@ -107,25 +110,6 @@ source venv/bin/activate  # On Windows: venv\Scripts\activate
 
 # Install dependencies
 pip install flask yfinance pandas numpy scipy matplotlib
-
-# Run application
-python flask_app.py
-```
-
-### Method 3: Using pip with requirements.txt
-```bash
-# Create requirements.txt file
-cat > requirements.txt << EOF
-flask>=2.3.0
-yfinance>=0.2.0
-pandas>=1.5.0
-numpy>=1.24.0
-scipy>=1.10.0
-matplotlib>=3.6.0
-EOF
-
-# Install dependencies
-pip install -r requirements.txt
 
 # Run application
 python flask_app.py
@@ -310,7 +294,8 @@ CMD ["gunicorn", "-w", "4", "-b", "0.0.0.0:5002", "flask_app:app"]
 │   ├── propensity_results.html
 │   └── status.html
 ├── stock_data.db       # SQLite database (auto-created)
-├── requirements.txt    # Python dependencies
+├── pyproject.toml      # UV dependencies and project config
+├── uv.lock            # UV lockfile for reproducible builds
 └── README.md          # This file
 ```
 
