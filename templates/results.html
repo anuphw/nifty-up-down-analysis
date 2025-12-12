@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="container mt-4">
+    {% if error %}
+        <div class="alert alert-danger" role="alert">
+            {{ error }}
+        </div>
+    {% else %}
+        <div class="alert alert-success" role="alert">
+            Analysis completed successfully!
+        </div>
+    {% endif %}
+
+    <a href="/" class="btn btn-primary">← Back to Analysis</a>
+</div>
+{% endblock %}

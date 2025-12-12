@@ -1,0 +1,394 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="container mt-4">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h2>🎯 {{ index_name }} Propensity Analysis</h2>
+        <a href="/" class="btn btn-outline-primary">🏠 Back to Home</a>
+    </div>
+
+    {% if propensity_charts and 'chart_1' in propensity_charts %}
+        <!-- Analysis Introduction -->
+        <div class="row mb-4">
+            <div class="col-12">
+                <div class="card">
+                    <div class="card-header">
+                        <h4>📊 Custom Period Propensity Analysis</h4>
+                    </div>
+                    <div class="card-body">
+                        <p class="mb-3">
+                            <strong>Propensity Analysis</strong> examines how an index's positioning relative to its high/low levels
+                            influences return patterns over custom time periods.
+                            <span class="badge bg-info">{{ return_days }}-day returns</span> vs. positioning from
+                            <span class="badge bg-warning">{% if highlow_days == 10000 %}all-time{% elif highlow_days == 504 %}2-year{% elif highlow_days == 252 %}52-week{% elif highlow_days == 120 %}120-day{% else %}{{ highlow_days }}-day{% endif %}</span>
+                            highs and lows.
+                        </p>
+
+                        <div class="alert alert-light border">
+                            <small><strong>Analysis Period:</strong> {{ n_days }} days |
+                            <strong>Return Period:</strong> {{ return_days }} days |
+                            <strong>High/Low Period:</strong> {% if highlow_days == 10000 %}All-time{% elif highlow_days == 504 %}2 years{% elif highlow_days == 252 %}52 weeks{% elif highlow_days == 120 %}120 days{% else %}{{ highlow_days }} days{% endif %}</small>
+                        </div>
+
+                        <!-- Key Statistics -->
+                        <div class="row mb-4">
+                            <div class="col-md-3 col-sm-6 mb-3">
+                                <div class="text-center p-3 bg-light rounded">
+                                    <div class="h4 mb-1 text-primary">{{ propensity_charts.statistics.total_days }}</div>
+                                    <small class="text-muted">Analysis Days</small>
+                                </div>
+                            </div>
+                            <div class="col-md-3 col-sm-6 mb-3">
+                                <div class="text-center p-3 bg-light rounded">
+                                    <div class="h4 mb-1 {{ propensity_charts.statistics.avg_return | color_class }}">
+                                        {{ propensity_charts.statistics.avg_return }}%
+                                    </div>
+                                    <small class="text-muted">Avg {% if return_days > 1 %}{{ return_days }}-Day{% else %}Daily{% endif %} Return</small>
+                                </div>
+                            </div>
+                            <div class="col-md-3 col-sm-6 mb-3">
+                                <div class="text-center p-3 bg-light rounded">
+                                    <div class="h4 mb-1 text-info">{{ propensity_charts.statistics.avg_pct_below_high }}%</div>
+                                    <small class="text-muted">Avg % Below {% if highlow_days == 10000 %}All-Time{% elif highlow_days == 504 %}2Y{% elif highlow_days == 252 %}52W{% elif highlow_days == 120 %}120D{% else %}{{ highlow_days }}D{% endif %} High</small>
+                                </div>
+                            </div>
+                            <div class="col-md-3 col-sm-6 mb-3">
+                                <div class="text-center p-3 bg-light rounded">
+                                    <div class="h4 mb-1 text-info">{{ propensity_charts.statistics.avg_pct_above_low }}%</div>
+                                    <small class="text-muted">Avg % Above {% if highlow_days == 10000 %}All-Time{% elif highlow_days == 504 %}2Y{% elif highlow_days == 252 %}52W{% elif highlow_days == 120 %}120D{% else %}{{ highlow_days }}D{% endif %} Low</small>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Main Charts -->
+        <div class="row mb-4">
+            <!-- Chart 1: Daily Return vs % Below 52-Week High -->
+            <div class="col-lg-6 mb-4">
+                <div class="card h-100">
+                    <div class="card-header">
+                        <h5 class="mb-1">📈 {{ propensity_charts.chart_1.title }}</h5>
+                        <div class="d-flex justify-content-between align-items-center">
+                            <small class="text-muted">Daily return vs. previous close distance from 52W high</small>
+                            <span class="badge bg-{{ 'success' if propensity_charts.chart_1.correlation > 0 else 'danger' }}">
+                                Correlation: {{ propensity_charts.chart_1.correlation }}
+                            </span>
+                        </div>
+                    </div>
+                    <div class="card-body">
+                        <div style="height: 450px;">
+                            <canvas id="propensityChart1"></canvas>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Chart 2: Daily Return vs % Above 52-Week Low -->
+            <div class="col-lg-6 mb-4">
+                <div class="card h-100">
+                    <div class="card-header">
+                        <h5 class="mb-1">📉 {{ propensity_charts.chart_2.title }}</h5>
+                        <div class="d-flex justify-content-between align-items-center">
+                            <small class="text-muted">Daily return vs. previous close distance from 52W low</small>
+                            <span class="badge bg-{{ 'success' if propensity_charts.chart_2.correlation > 0 else 'danger' }}">
+                                Correlation: {{ propensity_charts.chart_2.correlation }}
+                            </span>
+                        </div>
+                    </div>
+                    <div class="card-body">
+                        <div style="height: 450px;">
+                            <canvas id="propensityChart2"></canvas>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Analysis Insights -->
+        <div class="row mb-4">
+            <div class="col-12">
+                <div class="card">
+                    <div class="card-header">
+                        <h5>🧠 Propensity Analysis Insights</h5>
+                    </div>
+                    <div class="card-body">
+                        <div class="row">
+                            <div class="col-md-6">
+                                <h6>📈 Distance from {% if highlow_days == 10000 %}All-Time{% elif highlow_days == 504 %}2-Year{% elif highlow_days == 252 %}52-Week{% elif highlow_days == 120 %}120-Day{% else %}{{ highlow_days }}-Day{% endif %} High</h6>
+                                <ul class="list-unstyled">
+                                    <li class="mb-2">
+                                        <strong>Correlation:</strong>
+                                        {{ propensity_charts.chart_1.correlation }}
+                                        {% if propensity_charts.chart_1.correlation < -0.3 %}
+                                        <span class="badge bg-danger ms-2">Strong Negative</span>
+                                        {% elif propensity_charts.chart_1.correlation < -0.1 %}
+                                        <span class="badge bg-warning ms-2">Moderate Negative</span>
+                                        {% elif propensity_charts.chart_1.correlation < 0.1 %}
+                                        <span class="badge bg-secondary ms-2">Neutral</span>
+                                        {% elif propensity_charts.chart_1.correlation < 0.3 %}
+                                        <span class="badge bg-info ms-2">Moderate Positive</span>
+                                        {% else %}
+                                        <span class="badge bg-success ms-2">Strong Positive</span>
+                                        {% endif %}
+                                    </li>
+                                    <li class="mb-2">
+                                        <strong>Range:</strong>
+                                        {{ propensity_charts.statistics.min_pct_below_high }}% to
+                                        {{ propensity_charts.statistics.max_pct_below_high }}%
+                                    </li>
+                                    <li>
+                                        <strong>Interpretation:</strong>
+                                        {% if propensity_charts.chart_1.correlation < -0.2 %}
+                                        When further from {% if highlow_days == 10000 %}all-time{% elif highlow_days == 504 %}2Y{% elif highlow_days == 252 %}52W{% elif highlow_days == 120 %}120D{% else %}{{ highlow_days }}D{% endif %} high, {% if return_days > 1 %}{{ return_days }}-day{% else %}daily{% endif %} returns tend to be worse
+                                        {% elif propensity_charts.chart_1.correlation > 0.2 %}
+                                        When further from {% if highlow_days == 10000 %}all-time{% elif highlow_days == 504 %}2Y{% elif highlow_days == 252 %}52W{% elif highlow_days == 120 %}120D{% else %}{{ highlow_days }}D{% endif %} high, {% if return_days > 1 %}{{ return_days }}-day{% else %}daily{% endif %} returns tend to be better
+                                        {% else %}
+                                        No clear relationship between distance from {% if highlow_days == 10000 %}all-time{% elif highlow_days == 504 %}2Y{% elif highlow_days == 252 %}52W{% elif highlow_days == 120 %}120D{% else %}{{ highlow_days }}D{% endif %} high and {% if return_days > 1 %}{{ return_days }}-day{% else %}daily{% endif %} returns
+                                        {% endif %}
+                                    </li>
+                                </ul>
+                            </div>
+                            <div class="col-md-6">
+                                <h6>📉 Distance from {% if highlow_days == 10000 %}All-Time{% elif highlow_days == 504 %}2-Year{% elif highlow_days == 252 %}52-Week{% elif highlow_days == 120 %}120-Day{% else %}{{ highlow_days }}-Day{% endif %} Low</h6>
+                                <ul class="list-unstyled">
+                                    <li class="mb-2">
+                                        <strong>Correlation:</strong>
+                                        {{ propensity_charts.chart_2.correlation }}
+                                        {% if propensity_charts.chart_2.correlation < -0.3 %}
+                                        <span class="badge bg-danger ms-2">Strong Negative</span>
+                                        {% elif propensity_charts.chart_2.correlation < -0.1 %}
+                                        <span class="badge bg-warning ms-2">Moderate Negative</span>
+                                        {% elif propensity_charts.chart_2.correlation < 0.1 %}
+                                        <span class="badge bg-secondary ms-2">Neutral</span>
+                                        {% elif propensity_charts.chart_2.correlation < 0.3 %}
+                                        <span class="badge bg-info ms-2">Moderate Positive</span>
+                                        {% else %}
+                                        <span class="badge bg-success ms-2">Strong Positive</span>
+                                        {% endif %}
+                                    </li>
+                                    <li class="mb-2">
+                                        <strong>Range:</strong>
+                                        {{ propensity_charts.statistics.min_pct_above_low }}% to
+                                        {{ propensity_charts.statistics.max_pct_above_low }}%
+                                    </li>
+                                    <li>
+                                        <strong>Interpretation:</strong>
+                                        {% if propensity_charts.chart_2.correlation > 0.2 %}
+                                        When further from {% if highlow_days == 10000 %}all-time{% elif highlow_days == 504 %}2Y{% elif highlow_days == 252 %}52W{% elif highlow_days == 120 %}120D{% else %}{{ highlow_days }}D{% endif %} low, {% if return_days > 1 %}{{ return_days }}-day{% else %}daily{% endif %} returns tend to be better
+                                        {% elif propensity_charts.chart_2.correlation < -0.2 %}
+                                        When further from {% if highlow_days == 10000 %}all-time{% elif highlow_days == 504 %}2Y{% elif highlow_days == 252 %}52W{% elif highlow_days == 120 %}120D{% else %}{{ highlow_days }}D{% endif %} low, {% if return_days > 1 %}{{ return_days }}-day{% else %}daily{% endif %} returns tend to be worse
+                                        {% else %}
+                                        No clear relationship between distance from {% if highlow_days == 10000 %}all-time{% elif highlow_days == 504 %}2Y{% elif highlow_days == 252 %}52W{% elif highlow_days == 120 %}120D{% else %}{{ highlow_days }}D{% endif %} low and {% if return_days > 1 %}{{ return_days }}-day{% else %}daily{% endif %} returns
+                                        {% endif %}
+                                    </li>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Legend -->
+        <div class="row mb-4">
+            <div class="col-12">
+                <div class="alert alert-info">
+                    <h6 class="alert-heading">📖 How to Read These Charts</h6>
+                    <div class="row">
+                        <div class="col-md-4">
+                            <strong>🟢 Green Points:</strong> Days with positive returns
+                        </div>
+                        <div class="col-md-4">
+                            <strong>🔴 Red Points:</strong> Days with negative returns
+                        </div>
+                        <div class="col-md-4">
+                            <strong>📊 Correlation:</strong> Strength of linear relationship (-1 to +1)
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+    {% else %}
+        <!-- Error State -->
+        <div class="row mb-4">
+            <div class="col-12">
+                <div class="alert alert-warning">
+                    <h6>⚠️ Propensity Analysis Unavailable</h6>
+                    {% if propensity_charts and 'error' in propensity_charts %}
+                    <p class="mb-0">{{ propensity_charts.error }}</p>
+                    {% else %}
+                    <p class="mb-0">Unable to generate propensity analysis. Please try with more data or a different index.</p>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    {% endif %}
+
+    <!-- Return Navigation -->
+    <div class="row">
+        <div class="col-12 text-center">
+            <a href="/" class="btn btn-primary btn-lg">← Back to Analysis Options</a>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+{% if propensity_charts and 'chart_1' in propensity_charts %}
+<script>
+    // Chart 1: Daily Return vs % Below 52-Week High
+    const propensityChart1Ctx = document.getElementById('propensityChart1').getContext('2d');
+    const chart1Data = {{ propensity_charts.chart_1.data | tojson }};
+
+    new Chart(propensityChart1Ctx, {
+        type: 'scatter',
+        data: {
+            datasets: [{
+                label: 'Daily Returns vs Distance from 52W High',
+                data: chart1Data,
+                backgroundColor: chart1Data.map(point => point.y >= 0 ? 'rgba(16, 185, 129, 0.7)' : 'rgba(239, 68, 68, 0.7)'),
+                borderColor: chart1Data.map(point => point.y >= 0 ? 'rgba(16, 185, 129, 1)' : 'rgba(239, 68, 68, 1)'),
+                pointRadius: 5,
+                pointHoverRadius: 8,
+                pointBorderWidth: 1
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            scales: {
+                x: {
+                    type: 'linear',
+                    position: 'bottom',
+                    title: {
+                        display: true,
+                        text: '{{ propensity_charts.chart_1.x_label }}',
+                        font: { size: 12, weight: 'bold' }
+                    },
+                    grid: {
+                        color: 'rgba(128, 128, 128, 0.2)'
+                    }
+                },
+                y: {
+                    title: {
+                        display: true,
+                        text: '{{ propensity_charts.chart_1.y_label }}',
+                        font: { size: 12, weight: 'bold' }
+                    },
+                    grid: {
+                        color: function(context) {
+                            if (context.tick.value === 0) {
+                                return 'rgba(0, 0, 0, 0.8)';
+                            }
+                            return 'rgba(128, 128, 128, 0.2)';
+                        }
+                    }
+                }
+            },
+            plugins: {
+                legend: {
+                    display: false
+                },
+                tooltip: {
+                    callbacks: {
+                        title: function() {
+                            return 'Daily Performance';
+                        },
+                        label: function(context) {
+                            return [
+                                `Daily Return: ${context.parsed.y.toFixed(2)}%`,
+                                `% Below 52W High: ${context.parsed.x.toFixed(2)}%`
+                            ];
+                        }
+                    },
+                    backgroundColor: 'rgba(0, 0, 0, 0.8)',
+                    titleColor: 'white',
+                    bodyColor: 'white',
+                    borderColor: '#3b82f6',
+                    borderWidth: 1
+                }
+            }
+        }
+    });
+
+    // Chart 2: Daily Return vs % Above 52-Week Low
+    const propensityChart2Ctx = document.getElementById('propensityChart2').getContext('2d');
+    const chart2Data = {{ propensity_charts.chart_2.data | tojson }};
+
+    new Chart(propensityChart2Ctx, {
+        type: 'scatter',
+        data: {
+            datasets: [{
+                label: 'Daily Returns vs Distance from 52W Low',
+                data: chart2Data,
+                backgroundColor: chart2Data.map(point => point.y >= 0 ? 'rgba(16, 185, 129, 0.7)' : 'rgba(239, 68, 68, 0.7)'),
+                borderColor: chart2Data.map(point => point.y >= 0 ? 'rgba(16, 185, 129, 1)' : 'rgba(239, 68, 68, 1)'),
+                pointRadius: 5,
+                pointHoverRadius: 8,
+                pointBorderWidth: 1
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            scales: {
+                x: {
+                    type: 'linear',
+                    position: 'bottom',
+                    title: {
+                        display: true,
+                        text: '{{ propensity_charts.chart_2.x_label }}',
+                        font: { size: 12, weight: 'bold' }
+                    },
+                    grid: {
+                        color: 'rgba(128, 128, 128, 0.2)'
+                    }
+                },
+                y: {
+                    title: {
+                        display: true,
+                        text: '{{ propensity_charts.chart_2.y_label }}',
+                        font: { size: 12, weight: 'bold' }
+                    },
+                    grid: {
+                        color: function(context) {
+                            if (context.tick.value === 0) {
+                                return 'rgba(0, 0, 0, 0.8)';
+                            }
+                            return 'rgba(128, 128, 128, 0.2)';
+                        }
+                    }
+                }
+            },
+            plugins: {
+                legend: {
+                    display: false
+                },
+                tooltip: {
+                    callbacks: {
+                        title: function() {
+                            return 'Daily Performance';
+                        },
+                        label: function(context) {
+                            return [
+                                `Daily Return: ${context.parsed.y.toFixed(2)}%`,
+                                `% Above 52W Low: ${context.parsed.x.toFixed(2)}%`
+                            ];
+                        }
+                    },
+                    backgroundColor: 'rgba(0, 0, 0, 0.8)',
+                    titleColor: 'white',
+                    bodyColor: 'white',
+                    borderColor: '#3b82f6',
+                    borderWidth: 1
+                }
+            }
+        }
+    });
+</script>
+{% endif %}
+{% endblock %}

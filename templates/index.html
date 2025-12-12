@@ -1,0 +1,212 @@
+{% extends "base.html" %}
+
+{% block content %}
+    <!-- Hero Section -->
+    <div class="hero-section">
+        <div class="container text-center">
+            <h1 class="display-4 fw-bold mb-4">📊 Indian Stock Market Analysis</h1>
+            <p class="lead mb-0">Advanced pattern analysis for Nifty 50, Bank Nifty, and Sensex with intelligent data caching</p>
+        </div>
+    </div>
+
+
+
+    <!-- Historical Analysis Section -->
+    <section>
+        <div class="container">
+            <h2 class="text-center mb-4">🔍 Historical Pattern Analysis</h2>
+            <p class="text-center text-muted mb-5">Discover market patterns and trends over multiple years. Analyze how indices behave across different time periods and market conditions.</p>
+            <div class="row justify-content-center">
+                <div class="col-md-8 col-lg-6">
+                    <form method="post" action="/analyze_historical">
+                        <div class="mb-3">
+                            <label for="hist_index" class="form-label">Select Index:</label>
+                            <select name="hist_index" id="hist_index" class="form-select">
+                                <option value="nifty">Nifty 50</option>
+                                <option value="banknifty">Bank Nifty</option>
+                                <option value="sensex">Sensex</option>
+                            </select>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Analysis Period (trading days per pattern):</label>
+                            <div class="d-flex flex-wrap gap-3">
+                                <div class="form-check form-check-inline">
+                                    <input type="radio" name="analysis_days" value="1" id="days1" class="form-check-input">
+                                    <label class="form-check-label" for="days1">1 day</label>
+                                </div>
+                                <div class="form-check form-check-inline">
+                                    <input type="radio" name="analysis_days" value="5" id="days5" checked class="form-check-input">
+                                    <label class="form-check-label" for="days5">5 days (~1 week)</label>
+                                </div>
+                                <div class="form-check form-check-inline">
+                                    <input type="radio" name="analysis_days" value="10" id="days10" class="form-check-input">
+                                    <label class="form-check-label" for="days10">10 days (~2 weeks)</label>
+                                </div>
+                                <div class="form-check form-check-inline">
+                                    <input type="radio" name="analysis_days" value="20" id="days20" class="form-check-input">
+                                    <label class="form-check-label" for="days20">20 days (~1 month)</label>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="mb-4">
+                            <label for="lookback_years" class="form-label">Lookback Period (years):</label>
+                            <select name="lookback_years" id="lookback_years" class="form-select">
+                                <option value="1">1 year</option>
+                                <option value="5">5 years</option>
+                                <option value="10">10 years</option>
+                                <option value="20">20 years</option>
+                                <option value="25">Max available</option>
+                            </select>
+                        </div>
+                        <button type="submit" class="btn btn-primary btn-lg w-100">🔍 Analyze Historical</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Run Analysis Section -->
+    <section>
+        <div class="container">
+            <h2 class="text-center mb-5">🔄 Run Analysis</h2>
+            <p class="text-center text-muted mb-5">Analyze consecutive positive and negative days (runs) with detailed breakdowns</p>
+            <div class="row justify-content-center">
+                <div class="col-md-8 col-lg-6">
+                    <form method="post" action="/analyze_runs">
+                        <div class="mb-3">
+                            <label for="run_index" class="form-label">Select Index:</label>
+                            <select name="run_index" id="run_index" class="form-select">
+                                <option value="nifty" selected>Nifty 50</option>
+                                <option value="banknifty">Bank Nifty</option>
+                                <option value="sensex">Sensex</option>
+                            </select>
+                        </div>
+                        <div class="mb-4">
+                            <label for="run_days" class="form-label">Analysis Period:</label>
+                            <div class="d-flex flex-wrap gap-2">
+                                <input type="radio" name="run_days" value="20" id="run_days_20" class="btn-check">
+                                <label class="btn btn-outline-primary" for="run_days_20">20 days</label>
+
+                                <input type="radio" name="run_days" value="50" id="run_days_50" class="btn-check" checked>
+                                <label class="btn btn-outline-primary" for="run_days_50">50 days</label>
+
+                                <input type="radio" name="run_days" value="100" id="run_days_100" class="btn-check">
+                                <label class="btn btn-outline-primary" for="run_days_100">100 days</label>
+
+                                <input type="radio" name="run_days" value="200" id="run_days_200" class="btn-check">
+                                <label class="btn btn-outline-primary" for="run_days_200">200 days</label>
+
+                                <input type="radio" name="run_days" value="500" id="run_days_500" class="btn-check">
+                                <label class="btn btn-outline-primary" for="run_days_500">500 days</label>
+                            </div>
+                        </div>
+                        <button type="submit" class="btn btn-success btn-lg w-100">🔄 Analyze Runs</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Propensity Analysis Section -->
+    <section>
+        <div class="container">
+            <h2 class="text-center mb-4">🎯 Propensity Analysis</h2>
+            <p class="text-center text-muted mb-5">Analyze how daily returns correlate with distance from 52-week highs and lows. Understand market propensity based on positioning relative to key price levels.</p>
+            <div class="row justify-content-center">
+                <div class="col-md-8 col-lg-6">
+                    <form method="post" action="/analyze_propensity">
+                        <div class="mb-3">
+                            <label for="prop_index" class="form-label">Select Index:</label>
+                            <select name="prop_index" id="prop_index" class="form-select">
+                                <option value="nifty" selected>Nifty 50</option>
+                                <option value="banknifty">Bank Nifty</option>
+                                <option value="sensex">Sensex</option>
+                            </select>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Return Period (days):</label>
+                            <div class="d-flex flex-wrap gap-2">
+                                <input type="radio" name="return_days" value="1" id="return_days_1" class="btn-check">
+                                <label class="btn btn-outline-secondary" for="return_days_1">1 day</label>
+
+                                <input type="radio" name="return_days" value="5" id="return_days_5" class="btn-check" checked>
+                                <label class="btn btn-outline-secondary" for="return_days_5">5 days</label>
+
+                                <input type="radio" name="return_days" value="20" id="return_days_20" class="btn-check">
+                                <label class="btn btn-outline-secondary" for="return_days_20">20 days</label>
+
+                                <input type="radio" name="return_days" value="30" id="return_days_30" class="btn-check">
+                                <label class="btn btn-outline-secondary" for="return_days_30">30 days</label>
+                            </div>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">High/Low Period:</label>
+                            <div class="d-flex flex-wrap gap-2">
+                                <input type="radio" name="highlow_days" value="20" id="highlow_days_20" class="btn-check">
+                                <label class="btn btn-outline-info" for="highlow_days_20">20 days</label>
+
+                                <input type="radio" name="highlow_days" value="120" id="highlow_days_120" class="btn-check">
+                                <label class="btn btn-outline-info" for="highlow_days_120">120 days</label>
+
+                                <input type="radio" name="highlow_days" value="252" id="highlow_days_252" class="btn-check" checked>
+                                <label class="btn btn-outline-info" for="highlow_days_252">52 weeks</label>
+
+                                <input type="radio" name="highlow_days" value="504" id="highlow_days_504" class="btn-check">
+                                <label class="btn btn-outline-info" for="highlow_days_504">2 years</label>
+
+                                <input type="radio" name="highlow_days" value="10000" id="highlow_days_all" class="btn-check">
+                                <label class="btn btn-outline-warning" for="highlow_days_all">All time</label>
+                            </div>
+                        </div>
+                        <div class="mb-4">
+                            <label for="prop_days" class="form-label">Analysis Period:</label>
+                            <div class="d-flex flex-wrap gap-2">
+                                <input type="radio" name="prop_days" value="50" id="prop_days_50" class="btn-check">
+                                <label class="btn btn-outline-primary" for="prop_days_50">50 days</label>
+
+                                <input type="radio" name="prop_days" value="100" id="prop_days_100" class="btn-check" checked>
+                                <label class="btn btn-outline-primary" for="prop_days_100">100 days</label>
+
+                                <input type="radio" name="prop_days" value="200" id="prop_days_200" class="btn-check">
+                                <label class="btn btn-outline-primary" for="prop_days_200">200 days</label>
+
+                                <input type="radio" name="prop_days" value="300" id="prop_days_300" class="btn-check">
+                                <label class="btn btn-outline-primary" for="prop_days_300">300 days</label>
+
+                                <input type="radio" name="prop_days" value="500" id="prop_days_500" class="btn-check">
+                                <label class="btn btn-outline-primary" for="prop_days_500">500 days</label>
+
+                                <input type="radio" name="prop_days" value="5000" id="prop_days_all" class="btn-check">
+                                <label class="btn btn-outline-warning" for="prop_days_all">All Data</label>
+                            </div>
+                        </div>
+                        <button type="submit" class="btn btn-warning btn-lg w-100">🎯 Analyze Propensity</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Results Section -->
+    <div id="results" class="container-fluid"></div>
+
+    <!-- Footer with Status -->
+    <footer class="bg-dark text-light mt-5" id="status">
+        <div class="container text-center py-4">
+            <strong>Database Status:</strong>
+            <!-- Status will be loaded via JavaScript -->
+        </div>
+    </footer>
+{% endblock %}
+
+{% block scripts %}
+<script>
+    // Load status information
+    fetch('/status')
+        .then(response => response.text())
+        .then(html => {
+            document.querySelector('#status .container').innerHTML = html;
+        })
+        .catch(error => console.error('Error loading status:', error));
+</script>
+{% endblock %}

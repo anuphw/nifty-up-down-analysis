@@ -1,0 +1,313 @@
+/* Bootstrap Dark Theme Enhancement for Financial Application */
+
+/* Override Bootstrap's default variables for dark theme */
+:root {
+    /* Dark theme color palette */
+    --bs-body-bg: #0d1117;
+    --bs-body-color: #f0f6fc;
+    --bs-primary: #238636;
+    --bs-secondary: #21262d;
+    --bs-success: #238636;
+    --bs-danger: #da3633;
+    --bs-warning: #f85149;
+    --bs-info: #58a6ff;
+    --bs-light: #f0f6fc;
+    --bs-dark: #21262d;
+
+    /* Custom financial application colors */
+    --profit-green: #238636;
+    --loss-red: #da3633;
+    --neutral-blue: #58a6ff;
+    --border-color: #30363d;
+    --card-bg: #161b22;
+    --table-bg: #0d1117;
+    --hover-bg: #21262d;
+
+    /* Enhanced shadows for depth */
+    --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.3);
+    --shadow-md: 0 4px 6px rgba(0, 0, 0, 0.3);
+    --shadow-lg: 0 10px 15px rgba(0, 0, 0, 0.3);
+    --shadow-xl: 0 20px 25px rgba(0, 0, 0, 0.4);
+}
+
+/* Global dark theme application */
+body {
+    background-color: var(--bs-body-bg) !important;
+    color: var(--bs-body-color) !important;
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+}
+
+/* Enhanced navbar styling */
+.navbar-dark {
+    background: linear-gradient(135deg, #161b22 0%, #21262d 100%) !important;
+    border-bottom: 1px solid var(--border-color);
+    box-shadow: var(--shadow-md);
+}
+
+.navbar-brand {
+    font-weight: 700;
+    color: var(--bs-light) !important;
+}
+
+/* Hero section with gradient */
+.hero-section {
+    background: linear-gradient(135deg, #238636 0%, #2ea043 100%);
+    color: white;
+    padding: 4rem 0;
+    margin-bottom: 0;
+}
+
+/* Enhanced cards */
+.card {
+    background-color: var(--card-bg) !important;
+    border: 1px solid var(--border-color) !important;
+    border-radius: 12px;
+    box-shadow: var(--shadow-md);
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.card:hover {
+    transform: translateY(-2px);
+    box-shadow: var(--shadow-lg);
+}
+
+.card-body {
+    padding: 1.5rem;
+}
+
+.card-title {
+    color: var(--bs-light) !important;
+    font-weight: 600;
+}
+
+.card-text {
+    color: #8b949e !important;
+}
+
+/* Form styling */
+.form-control, .form-select {
+    background-color: var(--card-bg) !important;
+    border: 2px solid var(--border-color) !important;
+    color: var(--bs-light) !important;
+    border-radius: 8px;
+}
+
+.form-control:focus, .form-select:focus {
+    background-color: var(--hover-bg) !important;
+    border-color: var(--bs-primary) !important;
+    box-shadow: 0 0 0 0.2rem rgba(35, 134, 54, 0.25) !important;
+    color: var(--bs-light) !important;
+}
+
+.form-label {
+    color: var(--bs-light) !important;
+    font-weight: 600;
+}
+
+/* Enhanced buttons */
+.btn-primary {
+    background: linear-gradient(135deg, var(--bs-primary) 0%, #2ea043 100%);
+    border: none;
+    border-radius: 8px;
+    font-weight: 600;
+    box-shadow: var(--shadow-sm);
+    transition: all 0.2s ease;
+}
+
+.btn-primary:hover {
+    transform: translateY(-1px);
+    box-shadow: var(--shadow-md);
+    background: linear-gradient(135deg, #2ea043 0%, var(--bs-primary) 100%);
+}
+
+.btn-success {
+    background: linear-gradient(135deg, var(--profit-green) 0%, #2ea043 100%);
+    border: none;
+}
+
+.btn-outline-primary {
+    border-color: var(--border-color);
+    color: var(--bs-light);
+    background-color: transparent;
+}
+
+.btn-outline-primary:hover {
+    background-color: var(--bs-primary);
+    border-color: var(--bs-primary);
+    color: white;
+}
+
+/* Radio button group styling */
+.btn-check:checked + .btn-outline-primary {
+    background-color: var(--bs-primary) !important;
+    border-color: var(--bs-primary) !important;
+    color: white !important;
+}
+
+/* Enhanced tables */
+.table {
+    color: var(--bs-light) !important;
+    background-color: var(--table-bg) !important;
+    border-radius: 12px;
+    overflow: hidden;
+    box-shadow: var(--shadow-md);
+    border-collapse: separate;
+}
+
+.table-dark th {
+    background: linear-gradient(135deg, #21262d 0%, #30363d 100%) !important;
+    border-bottom: 2px solid var(--border-color) !important;
+    color: var(--bs-light) !important;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    padding: 1rem !important;
+}
+
+.table-dark td {
+    border-color: var(--border-color) !important;
+    padding: 0.75rem 1rem !important;
+    background-color: var(--card-bg) !important;
+}
+
+.table-dark tbody tr:hover {
+    background-color: var(--hover-bg) !important;
+}
+
+.table-striped > tbody > tr:nth-of-type(odd) > td {
+    background-color: rgba(255, 255, 255, 0.02) !important;
+}
+
+.table-responsive {
+    border-radius: 12px;
+    box-shadow: var(--shadow-md);
+}
+
+/* Color utilities for financial data */
+.text-success, .text-positive {
+    color: var(--profit-green) !important;
+    font-weight: 600;
+}
+
+.text-danger, .text-negative {
+    color: var(--loss-red) !important;
+    font-weight: 600;
+}
+
+.text-info {
+    color: var(--neutral-blue) !important;
+    font-weight: 600;
+}
+
+.text-warning {
+    color: #f85149 !important;
+    font-weight: 600;
+}
+
+/* Alert styling */
+.alert-danger {
+    background: linear-gradient(135deg, var(--loss-red) 0%, #f85149 100%);
+    border: none;
+    color: white;
+    border-radius: 8px;
+    font-weight: 500;
+}
+
+/* Chart containers */
+.chart-box {
+    background-color: var(--card-bg) !important;
+    border: 1px solid var(--border-color);
+    border-radius: 12px;
+    padding: 2rem;
+    margin: 1.5rem 0;
+    box-shadow: var(--shadow-md);
+    transition: transform 0.2s ease;
+}
+
+.chart-box:hover {
+    transform: translateY(-2px);
+    box-shadow: var(--shadow-lg);
+}
+
+/* Footer styling */
+footer.bg-dark {
+    background: linear-gradient(135deg, #161b22 0%, #21262d 100%) !important;
+    border-top: 1px solid var(--border-color);
+    box-shadow: 0 -2px 4px rgba(0, 0, 0, 0.1);
+}
+
+/* Background sections */
+.bg-light {
+    background-color: var(--card-bg) !important;
+    border-top: 1px solid var(--border-color);
+    border-bottom: 1px solid var(--border-color);
+}
+
+/* Enhanced spacing and animations */
+.section-padding {
+    padding: 3rem 0;
+}
+
+.fade-in {
+    animation: fadeIn 0.5s ease-out;
+}
+
+@keyframes fadeIn {
+    from {
+        opacity: 0;
+        transform: translateY(20px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+/* Responsive adjustments */
+@media (max-width: 768px) {
+    .hero-section {
+        padding: 2rem 0;
+    }
+
+    .section-padding {
+        padding: 2rem 0;
+    }
+
+    .card-body {
+        padding: 1rem;
+    }
+}
+
+/* Custom scrollbar */
+::-webkit-scrollbar {
+    width: 8px;
+    height: 8px;
+}
+
+::-webkit-scrollbar-track {
+    background: var(--bs-body-bg);
+}
+
+::-webkit-scrollbar-thumb {
+    background: var(--border-color);
+    border-radius: 4px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+    background: var(--bs-primary);
+}
+
+/* Loading states */
+.loading {
+    opacity: 0.7;
+    pointer-events: none;
+}
+
+/* Font weight utilities for financial data */
+.fw-bold {
+    font-weight: 700 !important;
+}
+
+.font-monospace {
+    font-family: 'SF Mono', Monaco, Inconsolata, 'Roboto Mono', monospace !important;
+}

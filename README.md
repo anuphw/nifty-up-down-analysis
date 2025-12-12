@@ -1,520 +1,416 @@
-# Claude Code Template (anuphw/cc-template)
+# Indian Stock Market Analysis Tool
 
-A comprehensive, production-ready template for effective problem-solving with Claude Code, optimized for context window usage, parallel execution, and session continuity. This template provides a structured approach to complex software development tasks through specialized agents, automated workflows, and intelligent context management.
+A comprehensive Flask-based web application for analyzing Indian stock market indices (Nifty 50, Bank Nifty, and Sensex) with advanced statistical analysis, pattern recognition, and propensity modeling.
 
-## 🚀 Quick Start
+## 🚀 Features
 
+### 1. Historical Pattern Analysis
+- Multi-year pattern analysis across different time periods
+- Configurable analysis periods: 1 day, 5 days (~1 week), 10 days (~2 weeks), 20 days (~1 month)
+- Lookback periods: 1, 5, 10, 20, or max available years
+- Statistical analysis of positive/negative runs and their probabilities
+
+### 2. Run Analysis
+- Analysis of consecutive positive and negative trading days
+- Detailed breakdowns of run lengths and their frequencies
+- Maximum run lengths and associated returns
+- Analysis periods: 20, 50, 100, 200, 500 days
+
+### 3. Propensity Analysis (Advanced)
+- **Configurable return periods**: 1, 5, 20, 30 days
+- **Configurable high/low periods**: 20 days, 120 days, 52 weeks, 2 years, all-time
+- Correlation analysis between market positioning and future returns
+- Interactive scatter plots with correlation coefficients
+- Dynamic labeling based on selected time periods
+
+## 📊 Mathematical Formulas
+
+### Daily Return Calculation
+```
+Daily Return % = ((Current Close - Previous Close) / Previous Close) × 100
+```
+
+### N-Day Return Calculation
+```
+N-Day Return % = ((Current Close - N Days Ago Close) / N Days Ago Close) × 100
+```
+
+### High/Low Distance Calculations
+```
+% Below High = ((Period High - Previous Close) / Period High) × 100
+% Above Low = ((Previous Close - Period Low) / Period Low) × 100
+```
+
+### Rolling High/Low Calculation
+For each day i, looking back N days:
+```
+Period High = MAX(High[i-N], High[i-N+1], ..., High[i-1])
+Period Low = MIN(Low[i-N], Low[i-N+1], ..., Low[i-1])
+```
+
+### Correlation Coefficient
+Pearson correlation between positioning and returns:
+```
+r = Σ[(xi - x̄)(yi - ȳ)] / √[Σ(xi - x̄)² × Σ(yi - ȳ)²]
+```
+Where:
+- xi = % distance from high/low
+- yi = n-day return
+- x̄, ȳ = respective means
+
+### Run Analysis
+```
+Positive Run: Consecutive days with Daily Return > 0
+Negative Run: Consecutive days with Daily Return < 0
+Run Length: Number of consecutive days in the same direction
+Total Run Return = Σ(Daily Returns) for the run period
+```
+
+### Statistical Measures
+```
+Win Rate = (Number of Positive Days / Total Days) × 100
+Average Positive Return = Σ(Positive Returns) / Number of Positive Days
+Average Negative Return = Σ(Negative Returns) / Number of Negative Days
+Volatility (σ) = √[Σ(Return - Mean Return)² / (N-1)]
+```
+
+## 🛠️ Installation & Setup
+
+### Prerequisites
 ```bash
-# Use this template
-git clone https://github.com/anuphw/cc-template.git your-project-name
-cd your-project-name
-
-# Start a new Claude Code session
-claude --continue  # Resume previous session
-claude --fork-session  # Create new branch from previous session
-
-# Check context status
-/context
-
-# Compress history when needed
-/compact
-
-# Hard reset if context drifts
-/clear
-
-# Python execution (as configured)
-uv run python
+# Requires Python 3.8+
+python --version
 ```
 
-## 📁 Template Structure
-
-```
-claude-code-template/
-├── CLAUDE.md                      # Main project configuration
-├── CLAUDE.local.md                # Local environment specifics (gitignored)
-├── .claude/                       # Claude Code configuration
-│   ├── agents/                    # Specialized research agents (NEW)
-│   │   ├── codebase-analyzer.md   # Implementation analysis specialist
-│   │   ├── codebase-locator.md    # File and component finder
-│   │   ├── research-synthesizer.md # Pattern recognition and synthesis
-│   │   └── web-research-specialist.md # External research specialist
-│   ├── commands/                  # Structured workflow commands (NEW)
-│   │   └── research.md            # Comprehensive research command
-│   └── skills/                    # Original template agents
-│       ├── problem-solver.md      # Problem decomposition specialist
-│       ├── context-manager.md     # Session and context management
-│       └── parallel-coordinator.md # Multi-agent orchestration
-├── templates/                     # Python orchestration tools
-│   ├── todo-management.py         # Task decomposition and tracking
-│   ├── context-preservation.py    # Session continuity and logging
-│   └── orchestrator.py           # Agent execution coordination
-├── hack/                          # Utility scripts (NEW)
-│   ├── understand_project_structure.sh # Project analysis for agents
-│   ├── project_metadata.sh        # Metadata generation
-│   └── README.md                  # Utility documentation
-├── session-data/                  # Auto-generated session state
-│   ├── todos.json                 # Current task list
-│   ├── context-state.json         # Project understanding
-│   ├── decisions.jsonl            # Decision log
-│   └── checkpoints.jsonl          # Progress checkpoints
-└── logs/                          # Execution and session logs
-    ├── session-YYYYMMDD.md        # Daily session logs
-    └── executions/                # Agent execution logs
-```
-
-## 🎯 Core Workflow
-
-### 1. Problem Understanding Phase
-
+### Method 1: Using UV (Recommended)
 ```bash
-# Start with problem decomposition
-uv run python templates/todo-management.py
+# Clone repository
+git clone https://github.com/your-username/nifty-up-down-analysis.git
+cd nifty-up-down-analysis
 
-# Or use the problem-solver agent
-Task(subagent_type="problem-solver", description="Analyze requirements",
-     prompt="Break down this problem: [YOUR_PROBLEM]")
+# Install dependencies with UV
+uv sync
+
+# Run application
+uv run python flask_app.py
 ```
 
-**Key Activities:**
-- **Requirement Analysis**: Break down core components
-- **Context Discovery**: Understand existing codebase
-- **Success Criteria**: Define measurable outcomes
-- **Risk Assessment**: Identify blockers and dependencies
-
-### 2. Solution Architecture
-
+### Method 2: Using Traditional pip
 ```bash
-# Generate execution plan
-uv run python templates/orchestrator.py
+# Clone repository
+git clone https://github.com/your-username/nifty-up-down-analysis.git
+cd nifty-up-down-analysis
 
-# Update project context
-uv run python -c "
-from templates.context_preservation import ContextManager
-cm = ContextManager()
-cm.update_context_state(
-    project_overview='Your project description',
-    technical_stack=['FastAPI', 'PostgreSQL', 'React']
-)
-"
+# Create virtual environment
+python -m venv venv
+source venv/bin/activate  # On Windows: venv\Scripts\activate
+
+# Install dependencies
+pip install flask yfinance pandas numpy scipy matplotlib
+
+# Run application
+python flask_app.py
 ```
 
-**Key Activities:**
-- **Task Decomposition**: Create independent sub-problems
-- **Agent Assignment**: Match specialized agents to tasks
-- **Execution Strategy**: Plan parallel vs serial execution
-- **Verification Plan**: Define testing and validation
-
-### 3. Parallel Execution
-
+### Method 3: Using pip with requirements.txt
 ```bash
-# Execute multiple agents simultaneously
-Task(subagent_type="general-purpose", description="Task A", prompt="...")
-Task(subagent_type="general-purpose", description="Task B", prompt="...")
-Task(subagent_type="general-purpose", description="Task C", prompt="...")
+# Create requirements.txt file
+cat > requirements.txt << EOF
+flask>=2.3.0
+yfinance>=0.2.0
+pandas>=1.5.0
+numpy>=1.24.0
+scipy>=1.10.0
+matplotlib>=3.6.0
+EOF
+
+# Install dependencies
+pip install -r requirements.txt
+
+# Run application
+python flask_app.py
 ```
 
-**Best Practices:**
-- Limit to ONE task `in_progress` at a time in todo list
-- Use parallel coordinator for complex dependency management
-- Monitor context window usage with `/context`
-- Create checkpoints after major milestones
+### Database Setup
+The application automatically creates and manages its SQLite database:
+- **Location**: `stock_data.db`
+- **Tables**: Separate tables for each index with OHLCV data
+- **Indexing**: Optimized for date-based queries
 
-## 🤖 Specialized Agents
+### First Run
+On the first run, the application will automatically:
+1. Create the SQLite database
+2. Download historical data for all three indices
+3. Start the web server on `http://localhost:5002`
 
-### Core Research Agents (Enhanced from audio-enhancement-model)
+## 🏗️ Application Architecture
 
-#### Codebase Locator Agent
-**Purpose**: Finds files, directories, and components (WHERE code lives)
-**Best For**: Discovering project structure and locating relevant files
+### Backend Components
+
+#### 1. Data Layer (`data.py`)
+- **Data Source**: Yahoo Finance (yfinance library)
+- **Storage**: SQLite database with intelligent caching
+- **Indices Supported**:
+  - Nifty 50 (`^NSEI`)
+  - Bank Nifty (`^NSEBANK`)
+  - Sensex (`^BSESN`)
+- **Data Refresh**: Automatic daily updates with fallback mechanisms
+
+#### 2. Calculations Engine (`calculations.py`)
+- **Core Functions**:
+  - `calculate_performance_metrics()`: Basic daily performance analysis
+  - `calculate_52week_metrics()`: 52-week high/low positioning
+  - `calculate_custom_propensity_metrics()`: Flexible period analysis
+  - `analyze_runs()`: Consecutive day pattern analysis
+
+#### 3. Plotting Engine (`plotting.py`)
+- **Chart Types**:
+  - Line charts for price movements
+  - Scatter plots for correlation analysis
+  - Statistical summaries and heatmaps
+- **Libraries**: Chart.js for interactive frontend visualization
+- **Functions**:
+  - `prepare_chart_data()`: Basic price and volume charts
+  - `prepare_52week_analysis_charts()`: Fixed 52-week analysis
+  - `prepare_propensity_analysis_charts()`: Custom period analysis
+
+#### 4. Web Framework (`flask_app.py`)
+- **Framework**: Flask with Jinja2 templating
+- **Routes**:
+  - `/`: Main dashboard
+  - `/analyze_historical`: Historical pattern analysis
+  - `/analyze_runs`: Run analysis
+  - `/analyze_propensity`: Propensity analysis
+  - `/status`: Data status and health check
+  - `/refresh`: Manual data refresh
+
+### Frontend Components
+
+#### 1. Templates (`templates/`)
+- **Base Template**: Bootstrap 5.3.2 responsive design
+- **Specialized Pages**:
+  - `index.html`: Main dashboard with analysis forms
+  - `historical_results.html`: Historical pattern results
+  - `run_results.html`: Run analysis results
+  - `propensity_results.html`: Propensity analysis results
+  - `status.html`: System status display
+
+#### 2. Interactive Features
+- **Chart.js Integration**: Real-time interactive charts
+- **Responsive Design**: Mobile-friendly Bootstrap layout
+- **Dynamic Labels**: Context-aware labeling based on selected parameters
+- **Color Coding**: Intuitive green/red color schemes for gains/losses
+
+## 📈 Usage Guide
+
+### 1. Historical Pattern Analysis
+1. Select index (Nifty 50, Bank Nifty, or Sensex)
+2. Choose analysis period (1, 5, 10, or 20 days)
+3. Select lookback period (1-25 years)
+4. View statistical breakdown of positive/negative patterns
+
+### 2. Run Analysis
+1. Select index
+2. Choose analysis period (20-500 days)
+3. Analyze consecutive positive/negative day patterns
+4. View run length distributions and associated returns
+
+### 3. Propensity Analysis
+1. Select index
+2. Configure **return period** (1, 5, 20, 30 days)
+3. Configure **high/low period** (20d, 120d, 52w, 2y, all-time)
+4. Choose analysis period (50-5000 days or "All Data")
+5. View correlation analysis between positioning and returns
+
+#### Example Use Cases:
+- **Short-term momentum**: 1-day returns vs 20-day highs/lows
+- **Weekly patterns**: 5-day returns vs 52-week positioning
+- **Monthly trends**: 30-day returns vs 2-year extremes
+- **Long-term analysis**: Any period vs all-time highs/lows
+
+## 🧮 Analysis Methodology
+
+### Propensity Analysis Deep Dive
+
+The propensity analysis answers: *"How does an index's positioning relative to recent highs/lows influence future returns?"*
+
+#### Key Insights:
+1. **Positioning Effect**: Markets near highs vs lows may behave differently
+2. **Time Horizon Impact**: Short-term vs long-term return patterns
+3. **Reference Period Sensitivity**: How the choice of high/low period affects correlations
+
+#### Interpretation Guidelines:
+- **Correlation > 0.3**: Strong positive relationship
+- **0.1 < Correlation ≤ 0.3**: Moderate positive relationship
+- **-0.1 ≤ Correlation ≤ 0.1**: Neutral/No clear relationship
+- **-0.3 ≤ Correlation < -0.1**: Moderate negative relationship
+- **Correlation < -0.3**: Strong negative relationship
+
+### Statistical Validation
+- **Minimum Data Requirements**: At least 20 observations for meaningful analysis
+- **Data Quality Checks**: Automatic validation of price data consistency
+- **Outlier Handling**: Robust statistical measures to handle market volatility
+
+## 📊 Sample Analysis Results
+
+### Nifty 50 - 5-day returns vs 52-week positioning
+- **Correlation with % below 52W high**: 0.167 (weak positive)
+- **Correlation with % above 52W low**: 0.016 (neutral)
+- **Interpretation**: Slight tendency for better 5-day returns when further from 52-week highs
+
+### Bank Nifty - 1-day returns vs 120-day highs/lows
+- **Higher volatility**: Stronger correlations due to sector concentration
+- **Momentum effects**: More pronounced short-term patterns
+
+## 🚀 Deployment
+
+### Local Development
 ```bash
-Task(subagent_type="codebase-locator",
-     description="Find authentication components",
-     prompt="Locate all files related to user authentication system")
+uv run python flask_app.py
+# Access at http://localhost:5002
 ```
 
-#### Codebase Analyzer Agent
-**Purpose**: Analyzes implementation details (HOW code works)
-**Best For**: Understanding data flow, algorithms, and architectural patterns
+### Production Deployment
 ```bash
-Task(subagent_type="codebase-analyzer",
-     description="Analyze JWT implementation",
-     prompt="Analyze how JWT token validation works in the authentication system")
+# Set environment variables
+export FLASK_ENV=production
+export FLASK_DEBUG=False
+
+# Use production WSGI server
+pip install gunicorn
+gunicorn -w 4 -b 0.0.0.0:5002 flask_app:app
 ```
 
-#### Research Synthesizer Agent
-**Purpose**: Connects patterns and creates comprehensive insights
-**Best For**: Combining findings from multiple agents into unified understanding
-```bash
-Task(subagent_type="research-synthesizer",
-     description="Synthesize auth patterns",
-     prompt="Create comprehensive understanding of authentication system from all research")
+### Docker Deployment
+```dockerfile
+FROM python:3.11-slim
+
+WORKDIR /app
+COPY requirements.txt .
+RUN pip install -r requirements.txt
+
+COPY . .
+EXPOSE 5002
+
+CMD ["gunicorn", "-w", "4", "-b", "0.0.0.0:5002", "flask_app:app"]
 ```
 
-#### Web Research Specialist Agent
-**Purpose**: External documentation and best practices research
-**Best For**: Finding official docs, industry standards, troubleshooting guides
-```bash
-Task(subagent_type="web-research-specialist",
-     description="Research JWT best practices",
-     prompt="Find JWT security best practices and official documentation")
+## 🔧 Project Structure
+
+```
+├── flask_app.py          # Main Flask application
+├── data.py              # Data fetching and caching logic
+├── calculations.py      # Financial metrics calculations
+├── plotting.py          # Chart.js data preparation
+├── templates/           # HTML templates
+│   ├── base.html
+│   ├── index.html
+│   ├── historical_results.html
+│   ├── run_results.html
+│   ├── propensity_results.html
+│   └── status.html
+├── stock_data.db       # SQLite database (auto-created)
+├── requirements.txt    # Python dependencies
+└── README.md          # This file
 ```
 
-### Research Command (NEW)
-**Purpose**: Comprehensive codebase investigation using multiple specialized agents
-**Best For**: Complex research questions requiring systematic analysis
-```bash
-Task(subagent_type="research",
-     description="Research authentication system",
-     prompt="How does the authentication system work in this codebase?")
+## 🔍 Data Sources & Reliability
+
+### Yahoo Finance Integration
+- **Real-time Updates**: Daily market close data
+- **Historical Coverage**: Up to 25 years of historical data
+- **Data Validation**: Automatic checks for missing or invalid data
+- **Fallback Mechanisms**: Graceful handling of data source failures
+
+### Data Quality Measures
+- **Consistency Checks**: Validation of OHLCV relationships
+- **Gap Detection**: Identification and handling of missing trading days
+- **Corporate Actions**: Automatic adjustment for splits and dividends
+
+## 🛠️ Technical Implementation Details
+
+### Database Schema
+```sql
+CREATE TABLE nifty_data (
+    date TEXT PRIMARY KEY,
+    open REAL,
+    high REAL,
+    low REAL,
+    close REAL,
+    volume INTEGER,
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+);
+-- Similar tables for banknifty_data and sensex_data
 ```
 
-### Original Template Agents
-
-#### Problem Solver Agent
-**Purpose**: Systematic problem analysis and solution architecture
-**Best For**: Complex requirement analysis, architectural decisions
-```bash
-Task(subagent_type="problem-solver",
-     description="Analyze system requirements",
-     prompt="Decompose this problem into independent tasks: [PROBLEM]")
-```
-
-#### Context Manager Agent
-**Purpose**: Session continuity and thought process logging
-**Best For**: Maintaining project state across sessions
-```bash
-Task(subagent_type="context-manager",
-     description="Update project context",
-     prompt="Document current progress and create session summary")
-```
-
-#### Parallel Coordinator Agent
-**Purpose**: Multi-agent orchestration and dependency management
-**Best For**: Complex workflows with multiple parallel streams
-```bash
-Task(subagent_type="parallel-coordinator",
-     description="Orchestrate parallel development",
-     prompt="Coordinate execution of [N] parallel tasks with dependencies")
-```
-
-## 🧠 Context Management
-
-### Session Continuity Commands
-
-```bash
-# Check current context usage
-/context
-
-# Compress conversation history
-/compact
-
-# Hard reset (use when context drifts)
-/clear
-
-# Resume specific session
-claude --resume [sessionId]
-
-# Fork from existing session
-claude --fork-session
-```
-
-### Automatic Context Preservation
-
-The template automatically maintains:
-
-- **Decision Log** (`session-data/decisions.jsonl`): All architectural decisions with rationale
-- **Progress Checkpoints** (`session-data/checkpoints.jsonl`): Major milestones and state snapshots
-- **Context State** (`session-data/context-state.json`): Current project understanding
-- **Session Logs** (`logs/session-YYYYMMDD.md`): Daily activity logs
-
-### Manual Context Updates
-
-```python
-# Log important decisions
-from templates.context_preservation import ContextManager
-cm = ContextManager()
-
-cm.log_decision(
-    decision="Use FastAPI over Flask",
-    rationale="Better async support and auto documentation",
-    alternatives=["Flask", "Django"],
-    confidence=8,
-    tags=["architecture", "web-framework"]
-)
-
-# Create progress checkpoint
-cm.create_checkpoint(
-    objective="Set up authentication system",
-    achievements=["JWT implementation", "User model"],
-    challenges=["OAuth integration complexity"],
-    current_state="Basic auth working, OAuth pending",
-    next_actions=["Implement OAuth flow", "Add tests"]
-)
-```
-
-## 📋 Todo List Management
-
-### Automated Task Decomposition
-
-```python
-from templates.todo_management import TodoManager
-
-manager = TodoManager()
-plan = manager.generate_execution_plan(
-    problem="Build e-commerce platform with payment processing",
-    context="Python/FastAPI backend, React frontend"
-)
-
-# Get Claude-compatible todo format
-claude_todos = manager.get_claude_todo_format(plan["tasks"])
-```
-
-### Manual Todo Management
-
-```python
-# Update task status
-manager.update_task_status(
-    task_id="task-123",
-    status="completed",
-    log_entry="Implemented user authentication"
-)
-
-# Identify parallel opportunities
-parallel_groups = manager.identify_parallel_opportunities(tasks)
-print(parallel_groups)
-# {'stage_0': ['task-1', 'task-2'], 'stage_1': ['task-3']}
-```
-
-## ⚡ Parallel Execution Patterns
-
-### Pattern 1: Independent Research
-```bash
-# Launch parallel research agents
-Task(subagent_type="general-purpose", description="Research auth options")
-Task(subagent_type="general-purpose", description="Research payment APIs")
-Task(subagent_type="general-purpose", description="Research deployment options")
-```
-
-### Pattern 2: Component-Based Development
-```bash
-# Parallel component implementation
-Task(subagent_type="general-purpose", description="User management module")
-Task(subagent_type="general-purpose", description="Product catalog module")
-Task(subagent_type="general-purpose", description="Order processing module")
-```
-
-### Pattern 3: Layered Implementation
-```bash
-# Stage 1: Foundation (parallel)
-Task(subagent_type="general-purpose", description="Database models")
-Task(subagent_type="general-purpose", description="API endpoints")
-Task(subagent_type="general-purpose", description="UI components")
-
-# Stage 2: Integration (after stage 1)
-Task(subagent_type="general-purpose", description="End-to-end testing")
-```
-
-## 🔧 Python Integration
-
-### Common Frameworks Supported
-
-- **Web**: FastAPI, Flask, Django
-- **ML/AI**: PyTorch, TensorFlow, scikit-learn
-- **Data**: Pandas, NumPy, Jupyter notebooks
-- **Testing**: pytest, unittest, coverage
-- **Code Quality**: ruff, mypy, black, pre-commit
-
-### Example Integration
-
-```python
-# templates/project_setup.py
-from todo_management import TodoManager
-from context_preservation import ContextManager
-
-def setup_fastapi_project(requirements: str):
-    """Setup FastAPI project with proper decomposition"""
-
-    manager = TodoManager()
-    context_mgr = ContextManager()
-
-    # Decompose requirements
-    plan = manager.generate_execution_plan(requirements)
-
-    # Log architectural decisions
-    context_mgr.log_decision(
-        decision="FastAPI for web framework",
-        rationale="Async support and automatic OpenAPI docs",
-        tags=["architecture", "web"]
-    )
-
-    return plan["claude_format"]
-```
-
-## 🧪 Testing and Quality
-
-### Automated Quality Checks
-
-```bash
-# Add to CLAUDE.md for automatic execution
-uv run python -m pytest tests/
-uv run ruff check .
-uv run mypy src/
-```
-
-### Integration with Template
-
-```python
-# Auto-execute after code changes
-from templates.orchestrator import AgentOrchestrator
-
-orchestrator = AgentOrchestrator()
-
-# Add quality gates to execution plan
-quality_tasks = [
-    "Run pytest test suite",
-    "Execute ruff linting",
-    "Perform mypy type checking",
-    "Check test coverage"
-]
-```
-
-## 📊 Monitoring and Analytics
-
-### Execution Metrics
-
-```python
-from templates.orchestrator import AgentOrchestrator
-
-orchestrator = AgentOrchestrator()
-results = orchestrator.execute_plan(plan, executions)
-
-print(f"Success rate: {results['completed_tasks']}/{results['total_tasks']}")
-print(f"Execution time: {results['total_duration']} minutes")
-```
-
-### Context Window Optimization
-
-```bash
-# Monitor token usage
-/context
-
-# Optimize before hitting limits
-/compact
-
-# Use specialized agents to preserve main context
-Task(subagent_type="general-purpose", description="Research task",
-     prompt="Research and summarize findings for main context")
-```
-
-## 🚨 Common Pitfalls and Solutions
-
-### Context Window Management
-- **Problem**: Token limit reached mid-task
-- **Solution**: Use `/compact` proactively, delegate to subagents
-
-### Dependency Conflicts
-- **Problem**: Parallel tasks creating file conflicts
-- **Solution**: Use Git worktrees, clear interface definitions
-
-### Session Continuity
-- **Problem**: Lost context between sessions
-- **Solution**: Regular checkpoints, structured logging
-
-### Agent Coordination
-- **Problem**: Duplicated work across agents
-- **Solution**: Clear task boundaries, regular sync points
-
-## 🔄 Advanced Workflows
-
-### Multi-Session Projects
-
-```bash
-# Session 1: Architecture and planning
-claude --continue
-# Use problem-solver and context-manager agents
-
-# Session 2: Parallel implementation
-claude --fork-session
-# Use parallel-coordinator for multi-agent execution
-
-# Session 3: Integration and testing
-claude --fork-session
-# Focus on quality gates and deployment
-```
-
-### Cross-Agent Communication
-
-```python
-# Share context between agents via structured files
-context_mgr = ContextManager()
-context_mgr.create_checkpoint(
-    objective="API implementation",
-    achievements=["User endpoints complete"],
-    next_actions=["Frontend integration needed"]
-)
-
-# Next agent can read checkpoint for context
-```
-
-## 🛠️ Utility Scripts (NEW)
-
-The template includes utility scripts in the `hack/` directory for enhanced agent workflows:
-
-### Project Structure Analysis
-```bash
-# Full project analysis for agents
-bash hack/understand_project_structure.sh
-
-# Analyze specific directories
-bash hack/understand_project_structure.sh src tests templates
-```
-
-### Metadata Generation
-```bash
-# Generate research metadata
-bash hack/project_metadata.sh
-
-# Generate research filename
-bash hack/project_metadata.sh -f "authentication system"
-```
-
-These scripts are used automatically by research agents to understand project structure and generate comprehensive documentation.
-
-## 🎯 Enhanced Features
-
-### Research Command System
-- **Systematic Investigation**: Multi-agent coordination for complex questions
-- **Evidence-Based**: All findings include specific file:line references
-- **External Integration**: Combines codebase analysis with best practices
-- **Pattern Recognition**: Identifies architectural decisions and design patterns
-
-### Advanced Agent Architecture
-- **Specialized Agents**: Purpose-built for specific research tasks
-- **Tool Restrictions**: Read-only operations for safety
-- **Context Optimization**: Strategic delegation to preserve main context
-- **Structured Output**: Consistent formats for synthesis and documentation
-
-## 📚 Examples and Templates
-
-See `examples/` directory for:
-- FastAPI REST API setup
-- PyTorch ML pipeline
-- Data analysis workflow
-- Multi-microservice architecture
-- Integrated research workflows (NEW)
+### Performance Optimizations
+- **Lazy Loading**: Data fetched only when needed
+- **Efficient Queries**: Indexed date-based queries
+- **Caching Strategy**: Intelligent caching of calculated metrics
+- **Background Updates**: Non-blocking data refresh mechanisms
+
+### Error Handling
+- **Graceful Degradation**: Application continues functioning with partial data
+- **User Feedback**: Clear error messages for invalid inputs
+- **Logging**: Comprehensive logging for debugging and monitoring
 
 ## 🤝 Contributing
 
-To extend this template:
+### Development Setup
+```bash
+# Fork and clone repository
+git clone <your-fork-url>
+cd nifty-up-down-analysis
 
-1. Add new specialized agents in `.claude/agents/`
-2. Create workflow commands in `.claude/commands/`
-3. Add utility scripts in `hack/`
-4. Update documentation with new patterns
-5. Test with realistic scenarios
+# Create feature branch
+git checkout -b feature/your-feature-name
 
-**Important**: This template does not include Claude as a co-author in commits to maintain clean git history.
+# Install development dependencies
+uv sync --dev
 
-## 📄 License
+# Make changes and test
+uv run python -m pytest tests/
 
-This template is designed for effective Claude Code usage. Adapt it to your specific needs and coding patterns.
+# Submit pull request
+```
+
+### Code Style
+- **Python**: PEP 8 compliance
+- **Documentation**: Comprehensive docstrings
+- **Testing**: Unit tests for all calculation functions
+- **Type Hints**: Type annotations for better code clarity
+
+## 🆘 Troubleshooting
+
+### Common Issues
+1. **Data Loading Errors**: Check internet connection and Yahoo Finance availability
+2. **Performance Issues**: Consider reducing analysis periods for large datasets
+3. **Chart Display Problems**: Ensure JavaScript is enabled in browser
+4. **Database Issues**: Delete `stock_data.db` to reset and re-download data
+
+### Support
+- **Issues**: Create GitHub Issues for bugs and feature requests
+- **Discussions**: Use GitHub Discussions for questions and ideas
+
+## 🔮 Future Enhancements
+
+### Planned Features
+- **Sector Analysis**: Individual sector performance analysis
+- **Options Data Integration**: Implied volatility analysis
+- **Machine Learning**: Predictive modeling capabilities
+- **Portfolio Analysis**: Multi-asset portfolio optimization
+- **Real-time Alerts**: Automated pattern detection notifications
+
+### Technical Improvements
+- **API Development**: RESTful API for programmatic access
+- **WebSocket Integration**: Real-time data streaming
+- **Advanced Caching**: Redis-based caching for improved performance
+- **User Authentication**: Personalized analysis and saved configurations
+
+## 📝 License
+
+This project is licensed under the MIT License - see the [LICENSE](LICENSE) file for details.
+
+---
+
+*Built with ❤️ for the Indian stock market analysis community*

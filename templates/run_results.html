@@ -1,0 +1,241 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="container mt-4">
+    <h2>Run Analysis Results</h2>
+    <h3>{{ index_name }} - {{ n_days }} Days Analysis</h3>
+
+    {% if run_analysis %}
+        <!-- Summary Cards -->
+        <div class="row mb-4">
+            <div class="col-md-3 col-sm-6 mb-3">
+                <div class="card text-center">
+                    <div class="card-body">
+                        <h3 class="text-success">{{ run_analysis.summary.total_positive_runs }}</h3>
+                        <p class="card-text">Positive Runs</p>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-3 col-sm-6 mb-3">
+                <div class="card text-center">
+                    <div class="card-body">
+                        <h3 class="text-danger">{{ run_analysis.summary.total_negative_runs }}</h3>
+                        <p class="card-text">Negative Runs</p>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-3 col-sm-6 mb-3">
+                <div class="card text-center">
+                    <div class="card-body">
+                        <h3 class="text-success">{{ run_analysis.summary.max_positive_length }}</h3>
+                        <p class="card-text">Longest Positive Run</p>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-3 col-sm-6 mb-3">
+                <div class="card text-center">
+                    <div class="card-body">
+                        <h3 class="text-danger">{{ run_analysis.summary.max_negative_length }}</h3>
+                        <p class="card-text">Longest Negative Run</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="row">
+            <!-- Positive Runs by Length -->
+            <div class="col-md-6 mb-4">
+                <div class="card">
+                    <div class="card-header">
+                        <h4>🟢 Positive Runs by Length</h4>
+                    </div>
+                    <div class="card-body">
+                        <div class="table-responsive">
+                            <table class="table table-striped table-hover">
+                                <thead class="table-success">
+                                    <tr>
+                                        <th>Length (Days)</th>
+                                        <th>Total Gain</th>
+                                        <th>Date Range</th>
+                                        <th>Start → End</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {% for run in run_analysis.positive_runs_by_length[:10] %}
+                                    <tr>
+                                        <td><strong>{{ run.run_length }}</strong></td>
+                                        <td class="text-success"><strong>{{ run.percentage_move | format_percentage }}</strong></td>
+                                        <td><small>{{ run.date_range }}</small></td>
+                                        <td><small>{{ run.start_close | format_price }} → {{ run.end_close | format_price }}</small></td>
+                                    </tr>
+                                    {% endfor %}
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Positive Runs by Gain -->
+            <div class="col-md-6 mb-4">
+                <div class="card">
+                    <div class="card-header">
+                        <h4>🟢 Positive Runs by Gain</h4>
+                    </div>
+                    <div class="card-body">
+                        <div class="table-responsive">
+                            <table class="table table-striped table-hover">
+                                <thead class="table-success">
+                                    <tr>
+                                        <th>Total Gain</th>
+                                        <th>Length (Days)</th>
+                                        <th>Date Range</th>
+                                        <th>Start → End</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {% for run in run_analysis.positive_runs_by_gain[:10] %}
+                                    <tr>
+                                        <td class="text-success"><strong>{{ run.percentage_move | format_percentage }}</strong></td>
+                                        <td>{{ run.run_length }}</td>
+                                        <td><small>{{ run.date_range }}</small></td>
+                                        <td><small>{{ run.start_close | format_price }} → {{ run.end_close | format_price }}</small></td>
+                                    </tr>
+                                    {% endfor %}
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Negative Runs by Length -->
+            <div class="col-md-6 mb-4">
+                <div class="card">
+                    <div class="card-header">
+                        <h4>🔴 Negative Runs by Length</h4>
+                    </div>
+                    <div class="card-body">
+                        <div class="table-responsive">
+                            <table class="table table-striped table-hover">
+                                <thead class="table-danger">
+                                    <tr>
+                                        <th>Length (Days)</th>
+                                        <th>Total Loss</th>
+                                        <th>Date Range</th>
+                                        <th>Start → End</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {% for run in run_analysis.negative_runs_by_length[:10] %}
+                                    <tr>
+                                        <td><strong>{{ run.run_length }}</strong></td>
+                                        <td class="text-danger"><strong>{{ run.percentage_move | format_percentage }}</strong></td>
+                                        <td><small>{{ run.date_range }}</small></td>
+                                        <td><small>{{ run.start_close | format_price }} → {{ run.end_close | format_price }}</small></td>
+                                    </tr>
+                                    {% endfor %}
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Negative Runs by Loss -->
+            <div class="col-md-6 mb-4">
+                <div class="card">
+                    <div class="card-header">
+                        <h4>🔴 Negative Runs by Loss</h4>
+                    </div>
+                    <div class="card-body">
+                        <div class="table-responsive">
+                            <table class="table table-striped table-hover">
+                                <thead class="table-danger">
+                                    <tr>
+                                        <th>Total Loss</th>
+                                        <th>Length (Days)</th>
+                                        <th>Date Range</th>
+                                        <th>Start → End</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {% for run in run_analysis.negative_runs_by_loss[:10] %}
+                                    <tr>
+                                        <td class="text-danger"><strong>{{ run.percentage_move | format_percentage }}</strong></td>
+                                        <td>{{ run.run_length }}</td>
+                                        <td><small>{{ run.date_range }}</small></td>
+                                        <td><small>{{ run.start_close | format_price }} → {{ run.end_close | format_price }}</small></td>
+                                    </tr>
+                                    {% endfor %}
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Additional Statistics -->
+        <div class="row mb-4">
+            <div class="col-12">
+                <div class="card">
+                    <div class="card-header">
+                        <h4>📊 Run Statistics Summary</h4>
+                    </div>
+                    <div class="card-body">
+                        <div class="row">
+                            <div class="col-md-6">
+                                <table class="table table-striped">
+                                    <tr>
+                                        <td><strong>Average Positive Run Length:</strong></td>
+                                        <td class="text-success">{{ run_analysis.summary.avg_positive_length }} days</td>
+                                    </tr>
+                                    <tr>
+                                        <td><strong>Average Negative Run Length:</strong></td>
+                                        <td class="text-danger">{{ run_analysis.summary.avg_negative_length }} days</td>
+                                    </tr>
+                                    <tr>
+                                        <td><strong>Total Positive Runs:</strong></td>
+                                        <td class="text-success">{{ run_analysis.summary.total_positive_runs }}</td>
+                                    </tr>
+                                    <tr>
+                                        <td><strong>Total Negative Runs:</strong></td>
+                                        <td class="text-danger">{{ run_analysis.summary.total_negative_runs }}</td>
+                                    </tr>
+                                </table>
+                            </div>
+                            <div class="col-md-6">
+                                <table class="table table-striped">
+                                    <tr>
+                                        <td><strong>Best Positive Gain:</strong></td>
+                                        <td class="text-success">{{ run_analysis.summary.best_positive_gain | format_percentage }}</td>
+                                    </tr>
+                                    <tr>
+                                        <td><strong>Worst Negative Loss:</strong></td>
+                                        <td class="text-danger">{{ run_analysis.summary.worst_negative_loss | format_percentage }}</td>
+                                    </tr>
+                                    <tr>
+                                        <td><strong>Max Positive Length:</strong></td>
+                                        <td class="text-success">{{ run_analysis.summary.max_positive_length }} days</td>
+                                    </tr>
+                                    <tr>
+                                        <td><strong>Max Negative Length:</strong></td>
+                                        <td class="text-danger">{{ run_analysis.summary.max_negative_length }} days</td>
+                                    </tr>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    {% else %}
+        <div class="alert alert-warning">
+            No data available for run analysis.
+        </div>
+    {% endif %}
+
+    <a href="/" class="btn btn-primary mt-3">← Back to Analysis</a>
+</div>
+{% endblock %}

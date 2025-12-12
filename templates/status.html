@@ -1,0 +1,10 @@
+<strong>Database Status:</strong>
+{% for key, info in status.items() %}
+    <div>
+        {% if info.total_records > 0 %}
+            {{ info.name }}: {{ info.total_records }} records ({{ info.earliest_date }} to {{ info.latest_date }})
+        {% else %}
+            {{ info.name }}: No data cached
+        {% endif %}
+    </div>
+{% endfor %}

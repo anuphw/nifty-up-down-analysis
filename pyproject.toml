@@ -1,0 +1,25 @@
+[project]
+name = "nifty-analysis"
+version = "0.1.0"
+description = "FastHTML-based web application for analyzing Indian stock market indices"
+dependencies = [
+    "python-fasthtml>=0.6.0",
+    "yfinance>=0.2.32",
+    "pandas>=2.0.0",
+    "flask>=3.1.2",
+]
+
+[project.scripts]
+pull-data = "pull_data:main"
+run-app = "run_app:main"
+
+[tool.hatch.build.targets.wheel]
+packages = ["."]
+
+[tool.ruff]
+line-length = 100
+target-version = "py311"
+
+[tool.ruff.lint]
+select = ["E", "W", "F", "I", "N", "B", "UP", "C4", "PIE", "PLC", "PLE", "PLR", "PLW"]
+ignore = ["E501", "PLR0913", "PLR0915"]
